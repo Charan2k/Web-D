@@ -1,4 +1,6 @@
-/* Every colour is defined once; light-dark() picks a value from the visitor's color-scheme. */
+/* Theme colours are defined once, here; light-dark() picks a value from the visitor's color-scheme.
+   Copies that can't read CSS variables: the theme-color metas in index.html and assets/favicon.svg.
+   The screenshot frame, polaroid and window-button colours further down are fixed on purpose. */
 :root {
   color-scheme: light dark;
 
@@ -9,13 +11,18 @@
   --rule: light-dark(#ddd2c4, #322b25);
   --accent: light-dark(#b4194b, #ff7b9b);   /* text-safe pink: ≥5.7:1 on --paper in both schemes */
   --accent-fill: #ff5a7e;                    /* the 2021 cloud-background pink, for marks only */
+  --on-accent-fill: #15120f;                 /* text on --accent-fill: 6.2:1 */
 
+  /* Loaded by the Google Fonts <link> in index.html. */
   --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
   --mono: "Fragment Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-label: .8125rem/1.5 var(--mono);   /* dates, nav, section labels */
+  --font-fine: .75rem/1.4 var(--mono);      /* pills and captions */
 
   --page: 72rem;
   --rail: 11rem;
   --measure: 62ch;
+  --indent: 1.5rem;   /* bullet hang; .also lines up with it */
   --gutter: clamp(1rem, 4vw, 2.5rem);
 }
 
@@ -25,7 +32,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 1.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -49,9 +56,12 @@ body::before {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-::selection { background: var(--accent-fill); color: #15120f; }
+::selection { background: var(--accent-fill); color: var(--on-accent-fill); }
 
 img, video { display: block; max-width: 100%; height: auto; }
+
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
 a {
   color: inherit;
@@ -74,7 +84,7 @@ strong { font-weight: 600; }
 
 .meta {
   margin: 0;
-  font: .8125rem/1.5 var(--mono);
+  font: var(--font-label);
   color: var(--muted);
 }
 
@@ -88,27 +98,21 @@ strong { font-weight: 600; }
   padding: .5rem .75rem;
   background: var(--ink);
   color: var(--paper);
-  font: .8125rem var(--mono);
+  font: var(--font-label);
 }
 .skip:focus { top: 1rem; }
 
 /* ---------- Masthead ---------- */
 
 .masthead {
-  position: sticky;
-  top: 0;
-  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: .5rem 1.5rem;
   padding: 1rem var(--gutter);
-  background: color-mix(in srgb, var(--paper) 85%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--rule);
-  font: .8125rem/1 var(--mono);
+  font: var(--font-label);
 }
 .masthead a { text-decoration: none; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: .5rem clamp(.9rem, 3vw, 1.75rem); }
@@ -140,12 +144,12 @@ main {
   counter-increment: block;
 }
 
-.block-label {
-  margin: 0;
-  font: 400 .8125rem/1.4 var(--mono);
+.block-label, .shelf-label {
+  font: var(--font-label);
   color: var(--muted);
   text-transform: lowercase;
 }
+.block-label { margin: 0; }
 .block-label::before {
   content: counter(block, decimal-leading-zero);
   display: block;
@@ -153,12 +157,12 @@ main {
   color: var(--accent);
 }
 
-.block-body { min-width: 0; }
+.block-body { min-width: 0; }   /* lets wide children shrink inside the grid track */
 .block-body > p:first-child { margin-top: 0; }
 
 @media (min-width: 56rem) {
   .block { grid-template-columns: var(--rail) minmax(0, 1fr); }
-  .block-label { position: sticky; top: 5.5rem; align-self: start; }
+  .block-label { position: sticky; top: 1.5rem; align-self: start; }
 }
 
 /* ---------- Intro ---------- */
@@ -176,7 +180,7 @@ main {
 
 .kicker {
   margin: 0 0 1rem;
-  font: .8125rem/1.4 var(--mono);
+  font: var(--font-label);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: .08em;
@@ -189,7 +193,7 @@ h1 {
   line-height: .95;
   letter-spacing: -.025em;
 }
-h1 em { display: block; color: var(--accent); }
+h1 span { display: block; font-style: italic; color: var(--accent); }
 
 .lede {
   max-width: 36ch;
@@ -205,13 +209,13 @@ h1 em { display: block; color: var(--accent); }
   margin: 1.75rem 0 0;
   padding: 0;
   list-style: none;
-  font: .875rem/1.4 var(--mono);
+  font: var(--font-label);
 }
 
 /* Duotone portrait in the 2021 pink; full colour on hover. */
 .portrait {
   position: relative;
-  isolation: isolate;
+  isolation: isolate;   /* keeps the blend and the z-index:-1 frame inside the figure */
   width: min(15rem, 62vw);
   margin: 0;
 }
@@ -241,11 +245,8 @@ h1 em { display: block; color: var(--accent); }
 
 @keyframes rise { from { opacity: 0; translate: 0 .75rem; } }
 
-.intro-text > *, .portrait { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
-.intro-text > :nth-child(2) { animation-delay: .08s; }
-.intro-text > :nth-child(3) { animation-delay: .16s; }
-.intro-text > :nth-child(4) { animation-delay: .24s; }
-.portrait { animation-delay: .3s; }
+.intro-text, .portrait { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+.portrait { animation-delay: .2s; }
 
 /* ---------- Experience & education entries ---------- */
 
@@ -282,10 +283,10 @@ h1 em { display: block; color: var(--accent); }
   list-style: none;
 }
 .tags li {
-  padding: .3rem .55rem;
+  padding: .15rem .55rem;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  font: .75rem/1 var(--mono);
+  font: var(--font-fine);
   color: var(--muted);
 }
 
@@ -295,7 +296,7 @@ h1 em { display: block; color: var(--accent); }
   padding: 0;
   list-style: none;
 }
-.points li { position: relative; padding-left: 1.5rem; }
+.points li { position: relative; padding-left: var(--indent); }
 .points li + li { margin-top: .6rem; }
 .points li::before {
   content: "→";
@@ -308,7 +309,7 @@ h1 em { display: block; color: var(--accent); }
 .also {
   max-width: var(--measure);
   margin: 1rem 0 0;
-  padding-left: 1.5rem;
+  padding-left: var(--indent);
   font-size: 1rem;
   font-style: italic;
   color: var(--muted);
@@ -348,7 +349,7 @@ h1 em { display: block; color: var(--accent); }
 .skills div:first-child { padding-top: 0; }
 .skills dt {
   padding-top: .25rem;
-  font: .8125rem/1.5 var(--mono);
+  font: var(--font-label);
   color: var(--muted);
 }
 .skills dd { margin: 0; }
@@ -381,7 +382,7 @@ h1 em { display: block; color: var(--accent); }
 }
 .project:hover { border-color: var(--accent); translate: 0 -2px; }
 .project:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.project a:focus-visible { outline: none; }
+.project a:focus-visible { outline: none; }   /* the card draws the ring instead */
 
 .project h3 { margin: 0; font-size: 1.3rem; font-weight: 500; line-height: 1.25; }
 .project h3 a { text-decoration: none; }
@@ -394,12 +395,7 @@ h1 em { display: block; color: var(--accent); }
 
 /* ---------- Favourites ---------- */
 
-.shelf-label {
-  margin: 2.25rem 0 .9rem;
-  font: 400 .8125rem/1.4 var(--mono);
-  color: var(--muted);
-  text-transform: lowercase;
-}
+.shelf-label { margin: 2.25rem 0 .9rem; }
 .note + .shelf-label { margin-top: 1.5rem; }
 
 .shelf {
@@ -460,7 +456,7 @@ h1 em { display: block; color: var(--accent); }
   padding: .55rem .75rem;
   background: var(--paper-raised);
   border-bottom: 1px solid var(--rule);
-  font: .75rem/1 var(--mono);
+  font: var(--font-fine);
   color: var(--muted);
 }
 .browser-bar::before {
@@ -489,14 +485,14 @@ h1 em { display: block; color: var(--accent); }
 .sticker:hover { rotate: 0deg; }
 .sticker figcaption {
   padding-top: .35rem;
-  font: .7rem/1.2 var(--mono);
+  font: var(--font-fine);
   text-align: center;
   color: #3a332d;
 }
 
 .then-clip { margin: 0; max-width: 18rem; }
 .then-clip video { width: 100%; border-radius: 6px; background: #000; }
-.then-clip figcaption { margin-top: .6rem; font: .75rem/1.4 var(--mono); color: var(--muted); }
+.then-clip figcaption { margin-top: .6rem; font: var(--font-fine); color: var(--muted); }
 
 /* ---------- Footer ---------- */
 
@@ -510,7 +506,7 @@ h1 em { display: block; color: var(--accent); }
   margin-inline: auto;
   padding-block: 2rem 3rem;
   border-top: 1px solid var(--rule);
-  font: .8125rem/1.5 var(--mono);
+  font: var(--font-label);
   color: var(--muted);
 }
 .colophon p { margin: 0; }
